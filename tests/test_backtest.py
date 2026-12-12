@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import shutil
 import socket
+import subprocess
 import sys
 from pathlib import Path
 
@@ -161,7 +162,24 @@ def test_summary_counts_verdicts_and_leaves_out_titles(red_green_repo: FixtureRe
     assert "add returns the sum" not in text
 
 
-@pytest.mark.skipif(shutil.which("unshare") is None, reason="needs util-linux unshare")
+def _unshare_net_available() -> bool:
+    if shutil.which("unshare") is None:
+        return False
+    try:
+        return (
+            subprocess.run(
+                ["unshare", "-rn", "true"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
+            ).returncode
+            == 0
+        )
+    except OSError:
+        return False
+
+
+@pytest.mark.skipif(not _unshare_net_available(), reason="needs util-linux unshare with unprivileged userns")
 def test_netless_python_blocks_connections_to_host_services(make_repo: MakeRepo, tmp_path: Path) -> None:
     listener = socket.socket()
     listener.bind(("127.0.0.1", 0))
@@ -273,7 +291,7 @@ def _pr_json(tmp_path: Path, repo: FixtureRepo, numbers: list[int]) -> Path:
     return path
 
 
-@pytest.mark.skipif(shutil.which("unshare") is None, reason="needs util-linux unshare")
+@pytest.mark.skipif(not _unshare_net_available(), reason="needs util-linux unshare with unprivileged userns")
 def test_cli_isolates_the_network_by_default_with_loopback_up(make_repo: MakeRepo, tmp_path: Path) -> None:
     listener = socket.socket()
     listener.bind(("127.0.0.1", 0))

@@ -8,6 +8,7 @@ The gate runs that test twice in clean exports of the repository:
 
 Make the gate a required check. GitHub auto-merge then merges a fix PR only after the proof passes.
 
+[![CI](https://github.com/richardoros/testfirst-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/richardoros/testfirst-gate/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Runner: pytest](https://img.shields.io/badge/runner-pytest-0a9edc)

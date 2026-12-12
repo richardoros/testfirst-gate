@@ -22,5 +22,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install test dependencies
         run: python -m pip install -e ".[test]"
+      - name: Allow unprivileged user namespaces for network isolation tests
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: Run test suite
-        run: pytest -q
+        run: pytest -q -p no:asyncio
