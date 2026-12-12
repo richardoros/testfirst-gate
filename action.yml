@@ -1,0 +1,73 @@
+name: Test-First gate
+description: Proves that a fix PR's named test fails on the base commit and passes on the head commit.
+author: Richard Oros
+branding:
+  icon: shield
+  color: blue
+inputs:
+  python:
+    description: Python interpreter that has the project's test dependencies installed.
+    default: python
+  fix-title-regex:
+    description: A PR whose title matches this regex is a fix PR. Empty turns the trigger off.
+    default: '(?i)^fix(\([^)]*\))?!?:\s'
+  fix-labels:
+    description: Comma-separated labels that mark a fix PR.
+    default: ''
+  fix-paths:
+    description: Comma-separated fnmatch globs; a PR changing a matching file is a fix PR. '*' also matches '/'.
+    default: ''
+  skip-label:
+    description: Label a human adds when no test can express the fix. The gate logs who applied it.
+    default: test-first-skip
+  skip-label-allowed-actors:
+    description: Comma-separated logins allowed to skip. Empty allows any human.
+    default: ''
+  agent-actors:
+    description: Comma-separated logins of agent accounts that are not [bot] accounts. They may never skip.
+    default: ''
+  runner:
+    description: Test runner adapter.
+    default: pytest
+  timeout-seconds:
+    description: Time limit for each of the two test runs.
+    default: '300'
+  strict-base:
+    description: Set to 'true' to require an assertion failure on base. Import, collection and fixture errors then fail the base half.
+    default: 'false'
+  github-token:
+    description: Token used only to read who applied the skip label (issues read). Never passed to tests.
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - name: Test-First proof
+      shell: bash
+      # Inputs travel as environment variables, never as ${{ }} inside the script.
+      env:
+        GATE_SRC: ${{ github.action_path }}/src
+        GATE_PYTHON: ${{ inputs.python }}
+        GATE_FIX_TITLE_REGEX: ${{ inputs.fix-title-regex }}
+        GATE_FIX_LABELS: ${{ inputs.fix-labels }}
+        GATE_FIX_PATHS: ${{ inputs.fix-paths }}
+        GATE_SKIP_LABEL: ${{ inputs.skip-label }}
+        GATE_SKIP_LABEL_ALLOWED_ACTORS: ${{ inputs.skip-label-allowed-actors }}
+        GATE_AGENT_ACTORS: ${{ inputs.agent-actors }}
+        GATE_RUNNER: ${{ inputs.runner }}
+        GATE_TIMEOUT: ${{ inputs.timeout-seconds }}
+        GATE_STRICT_BASE: ${{ inputs.strict-base }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: |
+        case "$GATE_STRICT_BASE" in true) STRICT=(--strict-base) ;; false|'') STRICT=() ;; *) echo "::error title=Test-First gate::strict-base must be true or false"; exit 1 ;; esac
+        PYTHONPATH="$GATE_SRC" "$GATE_PYTHON" -m testfirst_gate \
+          --repo "$GITHUB_WORKSPACE" \
+          --event "$GITHUB_EVENT_PATH" \
+          --fix-title-regex "$GATE_FIX_TITLE_REGEX" \
+          --fix-labels "$GATE_FIX_LABELS" \
+          --fix-paths "$GATE_FIX_PATHS" \
+          --skip-label "$GATE_SKIP_LABEL" \
+          --skip-label-allowed-actors "$GATE_SKIP_LABEL_ALLOWED_ACTORS" \
+          --agent-actors "$GATE_AGENT_ACTORS" \
+          --runner "$GATE_RUNNER" \
+          --timeout "$GATE_TIMEOUT" \
+          "${STRICT[@]}"

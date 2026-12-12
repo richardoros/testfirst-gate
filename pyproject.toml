@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "testfirst-gate"
+version = "0.1.0"
+description = "CI gate: a fix PR names a test that fails on the base commit and passes on the head commit."
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = [
+    "github-action", "pytest", "test-first", "fail-to-pass", "regression-test", "pull-request",
+    "merge-gate", "auto-merge", "required-check", "ai-agents", "coding-agents", "ci",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Framework :: Pytest",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7", "pyyaml>=6"]
+
+[project.urls]
+Homepage = "https://github.com/richardoros/testfirst-gate"
+Repository = "https://github.com/richardoros/testfirst-gate"
+Issues = "https://github.com/richardoros/testfirst-gate/issues"
+
+[project.scripts]
+testfirst-gate = "testfirst_gate.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-p no:cacheprovider"
